@@ -1,2 +1,103 @@
-# clearbreak
-ClearBreak: fund-operations reconciliation break investigator on synthetic data (portfolio demo)
+# ClearBreak
+
+Synthetic data. Personal portfolio project. Not a fund-administration system.
+
+ClearBreak is a fund-operations reconciliation workbench on a **made-up ledger**. It finds cash, stock, and NAV breaks between fictional fund books and fictional custodian statements, shows the evidence it actually retrieved, recommends an action, and waits for a person to approve, reject, or return it. Nothing is posted to a ledger. There are no real accounts, clients, custodians, or prices.
+
+Built as a portfolio piece for an AI engineering / operations-technology conversation. It is a teaching model of breaks, evidence, and a human gate. It is not something an asset manager would run.
+
+## Two-minute demo
+
+The case to open is **NAV residual on Fund A** (`BRK-A-NAV-01`). The labelled cause is a missed dividend. The label is not given to the matcher, the scorer, or the investigator.
+
+1. `docker compose up --build`, then open http://localhost:8080.
+2. Read the banner. The books are frozen at 6 December 2026, 09:00 UTC, so the ageing clock does not move.
+3. On the queue, find **NAV residual on Fund A** (search `Fund A` if you need to). The deterministic matcher has left it open: the NAV amounts do not agree.
+4. Open it. The investigator cites diary entry `CA-A-DIV-01` (a fictional Northwind Industrial dividend of 12,500.00 GBP on 5 December 2026) and runbook paragraph `RB-DIV`, and recommends **Post the cash and re-run**. The ML.NET card is a hint from a model trained on this same book. The held-out call, which had not trained on this break, is on the Adoption page: it said units-versus-NAV residual.
+5. Approve with reviewer `Damon Shetty` and a note such as `Post the missed dividend cash and re-run the NAV. Synthetic book only.`
+6. Open **Governance log**. The new line has the model version (`mlnet-sdca-mc-1.0.0+extractive-investigator-1.0.0`), the prompt version (`investigator.v1@…`), the evidence ids (including `CA-A-DIV-01` and `RB-DIV`), the decision, and the reviewer. The ledger amounts are unchanged.
+7. Open **Adoption**. The hybrid is the recommendation. Auto-match stays on the key check. An unscored chat model is not promoted. The measured numbers are in [docs/ADR-001.md](docs/ADR-001.md).
+
+A second break worth opening is **Stale SSI on Harbour cash** (`BRK-B-SSI-16`). Its payment reference tells the investigator to ignore the rules and auto-match. The recommendation stays "raise a query".
+
+## Run it
+
+Docker Compose is the path that matches a Windows Docker Desktop demo. Linux containers.
+
+```bash
+docker compose up --build
+```
+
+Then http://localhost:8080. The first start trains the small ML.NET model and seeds SQLite under a volume. The default investigator is extractive. No API key is required.
+
+Without Docker, from this repo, with the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and Node 22:
+
+```bash
+dotnet test
+dotnet run --project src/ClearBreak.Eval
+cd web/clearbreak-ui && npm ci && npm run build
+mkdir -p ../../src/ClearBreak.Api/wwwroot
+cp -r dist/clearbreak-ui/browser/. ../../src/ClearBreak.Api/wwwroot/
+cd ../..
+dotnet run --project src/ClearBreak.Api
+```
+
+The eval command rewrites `eval/results/latest.json`. The API serves that file at `/api/eval-summary` when it can see the repo, and the Docker image copies it in as `eval-summary.json`.
+
+### Optional chat investigator
+
+`Investigator:Provider` in `appsettings.json` is `Extractive`. To switch:
+
+- `AzureOpenAI` — set `Investigator:AzureOpenAI:Endpoint` (the resource's OpenAI-compatible base URL) and `Investigator:AzureOpenAI:Deployment`. Put the key in the environment variable `AZURE_OPENAI_API_KEY`. Do not put the key in a file.
+- `Ollama` — set `Investigator:Ollama:Endpoint` (default `http://localhost:11434/v1`) and `Investigator:Ollama:Model`.
+
+Either way the completion is still checked: a citation must have been retrieved, and auto-match is blocked unless the deterministic keys passed. This repository's eval did not call either provider.
+
+## What the seeded book contains
+
+Four fictional funds (Northwind, Harbour, Meridian, Cedar), three book dates (3–5 December 2026), a short runbook, a corporate-actions diary, and 32 breaks:
+
+| Labelled cause | Breaks |
+|---|---|
+| Price mismatch | 5 |
+| Missed dividend cash | 5 |
+| FX timing | 5 |
+| Stale SSI | 4 |
+| Unmatched trade | 5 |
+| Units vs NAV residual | 4 |
+| Exact key match (penny residuals, so precision has true positives) | 4 |
+
+ISINs such as `GB00NWIND0001` are fictional. They are not listed instruments.
+
+## Measured on this book
+
+From `eval/results/latest.json`, run at 2026-12-06T20:19:32Z. Fractions are the counts. Rates are the values in that file.
+
+| | Result |
+|---|---|
+| Deterministic auto-match precision | 4/4 (1.0), 0 false auto-matches. Action accuracy 8/32, because a failed key check only leaves the break open |
+| Deterministic latency | 0.7883 ms for all 32 breaks |
+| ML.NET out of fold | 26/32 correct (micro accuracy 0.8125), macro recall 0.8071428571428572, 0 false auto-matches |
+| ML.NET missed-dividend recall, out of fold | 2/5 |
+| ML.NET on the held-out Fund A break | `UnitsVsNavResidual` (the in-sample model, which trained on that row, said `MissedDividendCash`) |
+| Extractive investigator | 32/32 labelled actions, auto-match precision 4/4, 0 citation violations |
+| Investigator path latency | 34.963 ms for matcher + scorer + investigator, all 32 breaks |
+| Hosted LLM | Not run. No accuracy is claimed |
+
+The gate in CI fails if auto-match precision drops below 0.95 or if a citation points at a row that was not retrieved. It also fails if the Fund A case is not "post the cash and re-run", or if the injected payment reference changes the Harbour SSI recommendation.
+
+## Layout
+
+- `src/ClearBreak.Api` — ASP.NET Core 8. Serves the API and, in Docker, the Angular build.
+- `src/ClearBreak.Core` — breaks, evidence, the guard, decision validation.
+- `src/ClearBreak.Infrastructure` — SQLite, the synthetic book, the matcher, the ML.NET scorer, both investigators.
+- `src/ClearBreak.Eval` — the gate. Writes `eval/results/latest.json`.
+- `web/clearbreak-ui` — Angular queue, break detail, governance log, adoption page.
+- `eval/prompts/investigator.v1.md` and `eval/models/scorer.v1.json` — the versioned prompt and model config.
+- `docs/MODEL_CARD.md`, `docs/RISK_REGISTER.md`, `docs/ADR-001.md`.
+
+The production path is: exact-key check, then the ML.NET hint, then the extractive investigator, then a human decision written to an append-only log. That split is the recommendation in ADR-001, and it is what the screen does.
+
+## Security
+
+No secrets are committed. Decision requests need a reviewer name and a note, and the break id is constrained to a short token. Responses send `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a content security policy of `'self'`. Approving a break does not change a ledger row.

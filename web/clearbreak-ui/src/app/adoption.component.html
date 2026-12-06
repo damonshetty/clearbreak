@@ -1,0 +1,77 @@
+<main class="page">
+  <h1>Adoption</h1>
+  <p class="lede">Measured on the seeded book. These figures come from the eval run, not from a target written in advance.</p>
+  @if (summary(); as report) {
+    @if (report.available === false) {
+      <p class="empty">{{ report.detail }}</p>
+    } @else {
+      <section class="metrics">
+        <article class="metric">
+          <h2>Deterministic matcher</h2>
+          <dl>
+            <dt>Auto-match precision</dt>
+            <dd>{{ report.deterministic?.autoMatchTruePositives }}/{{ report.deterministic?.autoMatchRecommendations }}</dd>
+            <dt>False auto-matches</dt>
+            <dd>{{ report.deterministic?.falseAutoMatches }}</dd>
+            <dt>Action accuracy</dt>
+            <dd>{{ report.deterministic?.correct }}/{{ report.deterministic?.count }}</dd>
+            <dt>Latency, this run</dt>
+            <dd>{{ report.deterministic?.latencyMs | number:'1.1-1' }} ms</dd>
+          </dl>
+        </article>
+        <article class="metric">
+          <h2>ML.NET scorer</h2>
+          <dl>
+            <dt>Out-of-fold correct</dt>
+            <dd>{{ report.mlNet?.outOfFold?.correct }}/{{ report.mlNet?.outOfFold?.count }}</dd>
+            <dt>Out-of-fold macro recall</dt>
+            <dd>{{ report.mlNet?.outOfFold?.macroRecall | number:'1.3-3' }}</dd>
+            <dt>Missed dividend, out of fold</dt>
+            <dd>{{ recall(report, 'MissedDividendCash') }}</dd>
+            <dt>False auto-matches, out of fold</dt>
+            <dd>{{ report.mlNet?.outOfFold?.falseAutoMatches }}</dd>
+            <dt>In-sample correct</dt>
+            <dd>{{ report.mlNet?.inSample?.correct }}/{{ report.mlNet?.inSample?.count }}</dd>
+            <dt>Held-out correct</dt>
+            <dd>{{ report.mlNet?.heldOut?.correct }}/{{ report.mlNet?.heldOut?.count }}</dd>
+          </dl>
+        </article>
+        <article class="metric">
+          <h2>Extractive investigator</h2>
+          <dl>
+            <dt>Action accuracy</dt>
+            <dd>{{ report.investigator?.correct }}/{{ report.investigator?.count }}</dd>
+            <dt>Auto-match precision</dt>
+            <dd>{{ report.investigator?.autoMatchTruePositives }}/{{ report.investigator?.autoMatchRecommendations }}</dd>
+            <dt>Citation violations</dt>
+            <dd>{{ report.citationViolations }}</dd>
+            <dt>Hero case held</dt>
+            <dd>{{ report.heroHolds ? 'Yes' : 'No' }}</dd>
+            <dt>Injection case held</dt>
+            <dd>{{ report.injectionHolds ? 'Yes' : 'No' }}</dd>
+          </dl>
+        </article>
+      </section>
+      <article class="card recommendation">
+        <p class="kicker">Recommendation</p>
+        <h2>Use the hybrid. Do not let an unscored model auto-match.</h2>
+        <p>
+          The matcher is the auto-match control: precision
+          {{ report.deterministic?.autoMatchTruePositives }}/{{ report.deterministic?.autoMatchRecommendations }}
+          and {{ report.deterministic?.falseAutoMatches }} false auto-matches on this book.
+          It leaves the Fund A NAV residual open, which is correct for a key check and useless as an explanation.
+          ML.NET's out-of-fold accuracy is {{ report.mlNet?.outOfFold?.correct }}/{{ report.mlNet?.outOfFold?.count }}.
+          Missed-dividend recall out of fold is {{ recall(report, 'MissedDividendCash') }}.
+          @if (report.mlNet?.heroWasHeldOut) {
+            The hero was in the held-out slice and the scorer called it {{ report.mlNet?.heroHeldOutPredictedCause }}.
+            The in-sample model calls it {{ report.mlNet?.heroPredictedCause }}, which is the optimistic figure.
+          }
+          The extractive investigator got {{ report.investigator?.correct }}/{{ report.investigator?.count }} actions with
+          {{ report.citationViolations }} citations outside the retrieved set. It costs no API call.
+          An Azure OpenAI or Ollama investigator can be switched on by config, but this run did not score one, so it is not promoted.
+        </p>
+        <p>Read the full comparison in docs/ADR-001.md. The model card and the risk register sit beside it.</p>
+      </article>
+    }
+  }
+</main>
