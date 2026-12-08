@@ -101,3 +101,7 @@ The production path is: exact-key check, then the ML.NET hint, then the extracti
 ## Security
 
 No secrets are committed. Decision requests need a reviewer name and a note, and the break id is constrained to a short token. Responses send `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a content security policy of `'self'`. Approving a break does not change a ledger row.
+
+## Licence
+
+Copyright © 2026 Damon Shetty. All rights reserved. This code is shared for viewing as part of my portfolio and may not be copied, modified or used without permission. See LICENSE.
