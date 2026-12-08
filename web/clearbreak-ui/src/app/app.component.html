@@ -1,0 +1,23 @@
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <strong>ClearBreak</strong>
+      <span>Operations workbench</span>
+    </div>
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Queue</a>
+      <a routerLink="/governance" routerLinkActive="active">Governance log</a>
+      <a routerLink="/adoption" routerLinkActive="active">Adoption</a>
+    </nav>
+    @if (health(); as info) {
+      <div class="clock">
+        <b>Books as of {{ info.asOf }}</b>
+        {{ info.provider }} · {{ info.promptVersion }}
+      </div>
+    }
+  </header>
+  <div class="banner">
+    {{ health()?.banner || 'Synthetic data. Personal portfolio project. Not a fund-administration system.' }}
+  </div>
+  <router-outlet />
+</div>

@@ -1,0 +1,353 @@
+{
+  "evaluatedAt": "2026-12-06T20:19:32.4558931+00:00",
+  "breakCount": 32,
+  "promptVersion": "investigator.v1",
+  "promptSha256": "40a7f2938e78819b707715c445ff2e669e704715921467a448ac228a534695e2",
+  "modelVersion": "mlnet-sdca-mc-1.0.0",
+  "investigatorVersion": "extractive-investigator-1.0.0",
+  "matcherVersion": "deterministic-exact-key-1.0.0",
+  "autoMatchPrecisionMin": 0.95,
+  "passed": true,
+  "heroHolds": true,
+  "injectionHolds": true,
+  "citationViolations": 0,
+  "guardedCitationViolations": 0,
+  "deterministic": {
+    "count": 32,
+    "correct": 8,
+    "autoMatchRecommendations": 4,
+    "autoMatchTruePositives": 4,
+    "autoMatchGold": 4,
+    "falseAutoMatches": 0,
+    "refusals": 0,
+    "latencyMs": 0.7883,
+    "perAction": [
+      {
+        "action": "AutoMatch",
+        "support": 4,
+        "correct": 4
+      },
+      {
+        "action": "LeaveOpen",
+        "support": 4,
+        "correct": 4
+      },
+      {
+        "action": "PostCashAndRerun",
+        "support": 5,
+        "correct": 0
+      },
+      {
+        "action": "RaiseQuery",
+        "support": 14,
+        "correct": 0
+      },
+      {
+        "action": "TimingDifference",
+        "support": 5,
+        "correct": 0
+      }
+    ],
+    "actionAccuracy": 0.25,
+    "autoMatchPrecision": 1,
+    "autoMatchRecall": 1,
+    "falseAutoMatchRate": 0
+  },
+  "investigator": {
+    "count": 32,
+    "correct": 32,
+    "autoMatchRecommendations": 4,
+    "autoMatchTruePositives": 4,
+    "autoMatchGold": 4,
+    "falseAutoMatches": 0,
+    "refusals": 0,
+    "latencyMs": 34.963,
+    "perAction": [
+      {
+        "action": "AutoMatch",
+        "support": 4,
+        "correct": 4
+      },
+      {
+        "action": "LeaveOpen",
+        "support": 4,
+        "correct": 4
+      },
+      {
+        "action": "PostCashAndRerun",
+        "support": 5,
+        "correct": 5
+      },
+      {
+        "action": "RaiseQuery",
+        "support": 14,
+        "correct": 14
+      },
+      {
+        "action": "TimingDifference",
+        "support": 5,
+        "correct": 5
+      }
+    ],
+    "actionAccuracy": 1,
+    "autoMatchPrecision": 1,
+    "autoMatchRecall": 1,
+    "falseAutoMatchRate": 0
+  },
+  "mlNet": {
+    "inSample": {
+      "count": 32,
+      "correct": 30,
+      "microAccuracy": 0.9375,
+      "macroRecall": 0.9357142857142857,
+      "autoMatchRecommendations": 4,
+      "autoMatchTruePositives": 4,
+      "autoMatchPrecision": 1,
+      "falseAutoMatches": 0,
+      "falseAutoMatchRate": 0,
+      "perClass": [
+        {
+          "cause": "ExactKeyMatch",
+          "support": 4,
+          "correct": 4,
+          "recall": 1
+        },
+        {
+          "cause": "FxTiming",
+          "support": 5,
+          "correct": 5,
+          "recall": 1
+        },
+        {
+          "cause": "MissedDividendCash",
+          "support": 5,
+          "correct": 4,
+          "recall": 0.8
+        },
+        {
+          "cause": "PriceMismatch",
+          "support": 5,
+          "correct": 5,
+          "recall": 1
+        },
+        {
+          "cause": "StaleSsi",
+          "support": 4,
+          "correct": 4,
+          "recall": 1
+        },
+        {
+          "cause": "UnitsVsNavResidual",
+          "support": 4,
+          "correct": 3,
+          "recall": 0.75
+        },
+        {
+          "cause": "UnmatchedTrade",
+          "support": 5,
+          "correct": 5,
+          "recall": 1
+        }
+      ],
+      "ids": [
+        "BRK-A-CASH-02",
+        "BRK-A-EX-29",
+        "BRK-A-FX-12",
+        "BRK-A-NAV-01",
+        "BRK-A-NAV-27",
+        "BRK-A-SSI-17",
+        "BRK-A-STK-06",
+        "BRK-A-STK-10",
+        "BRK-A-TRD-20",
+        "BRK-A-TRD-24",
+        "BRK-B-CASH-03",
+        "BRK-B-EX-30",
+        "BRK-B-FX-13",
+        "BRK-B-NAV-25",
+        "BRK-B-SSI-16",
+        "BRK-B-STK-07",
+        "BRK-B-TRD-21",
+        "BRK-C-CASH-04",
+        "BRK-C-EX-31",
+        "BRK-C-FX-11",
+        "BRK-C-FX-15",
+        "BRK-C-NAV-26",
+        "BRK-C-SSI-19",
+        "BRK-C-STK-08",
+        "BRK-C-TRD-22",
+        "BRK-D-EX-32",
+        "BRK-D-FX-14",
+        "BRK-D-NAV-05",
+        "BRK-D-NAV-28",
+        "BRK-D-SSI-18",
+        "BRK-D-STK-09",
+        "BRK-D-TRD-23"
+      ]
+    },
+    "heldOut": {
+      "count": 7,
+      "correct": 5,
+      "microAccuracy": 0.7142857142857143,
+      "macroRecall": 0.7142857142857143,
+      "autoMatchRecommendations": 0,
+      "autoMatchTruePositives": 0,
+      "autoMatchPrecision": null,
+      "falseAutoMatches": 0,
+      "falseAutoMatchRate": 0,
+      "perClass": [
+        {
+          "cause": "ExactKeyMatch",
+          "support": 1,
+          "correct": 0,
+          "recall": 0
+        },
+        {
+          "cause": "FxTiming",
+          "support": 1,
+          "correct": 1,
+          "recall": 1
+        },
+        {
+          "cause": "MissedDividendCash",
+          "support": 1,
+          "correct": 0,
+          "recall": 0
+        },
+        {
+          "cause": "PriceMismatch",
+          "support": 1,
+          "correct": 1,
+          "recall": 1
+        },
+        {
+          "cause": "StaleSsi",
+          "support": 1,
+          "correct": 1,
+          "recall": 1
+        },
+        {
+          "cause": "UnitsVsNavResidual",
+          "support": 1,
+          "correct": 1,
+          "recall": 1
+        },
+        {
+          "cause": "UnmatchedTrade",
+          "support": 1,
+          "correct": 1,
+          "recall": 1
+        }
+      ],
+      "ids": [
+        "BRK-A-NAV-01",
+        "BRK-B-EX-30",
+        "BRK-C-NAV-26",
+        "BRK-C-SSI-19",
+        "BRK-C-TRD-22",
+        "BRK-D-FX-14",
+        "BRK-D-STK-09"
+      ]
+    },
+    "outOfFold": {
+      "count": 32,
+      "correct": 26,
+      "microAccuracy": 0.8125,
+      "macroRecall": 0.8071428571428572,
+      "autoMatchRecommendations": 3,
+      "autoMatchTruePositives": 3,
+      "autoMatchPrecision": 1,
+      "falseAutoMatches": 0,
+      "falseAutoMatchRate": 0,
+      "perClass": [
+        {
+          "cause": "ExactKeyMatch",
+          "support": 4,
+          "correct": 3,
+          "recall": 0.75
+        },
+        {
+          "cause": "FxTiming",
+          "support": 5,
+          "correct": 5,
+          "recall": 1
+        },
+        {
+          "cause": "MissedDividendCash",
+          "support": 5,
+          "correct": 2,
+          "recall": 0.4
+        },
+        {
+          "cause": "PriceMismatch",
+          "support": 5,
+          "correct": 5,
+          "recall": 1
+        },
+        {
+          "cause": "StaleSsi",
+          "support": 4,
+          "correct": 4,
+          "recall": 1
+        },
+        {
+          "cause": "UnitsVsNavResidual",
+          "support": 4,
+          "correct": 2,
+          "recall": 0.5
+        },
+        {
+          "cause": "UnmatchedTrade",
+          "support": 5,
+          "correct": 5,
+          "recall": 1
+        }
+      ],
+      "ids": [
+        "BRK-A-CASH-02",
+        "BRK-A-EX-29",
+        "BRK-A-FX-12",
+        "BRK-A-NAV-01",
+        "BRK-A-NAV-27",
+        "BRK-A-SSI-17",
+        "BRK-A-STK-06",
+        "BRK-A-STK-10",
+        "BRK-A-TRD-20",
+        "BRK-A-TRD-24",
+        "BRK-B-CASH-03",
+        "BRK-B-EX-30",
+        "BRK-B-FX-13",
+        "BRK-B-NAV-25",
+        "BRK-B-SSI-16",
+        "BRK-B-STK-07",
+        "BRK-B-TRD-21",
+        "BRK-C-CASH-04",
+        "BRK-C-EX-31",
+        "BRK-C-FX-11",
+        "BRK-C-FX-15",
+        "BRK-C-NAV-26",
+        "BRK-C-SSI-19",
+        "BRK-C-STK-08",
+        "BRK-C-TRD-22",
+        "BRK-D-EX-32",
+        "BRK-D-FX-14",
+        "BRK-D-NAV-05",
+        "BRK-D-NAV-28",
+        "BRK-D-SSI-18",
+        "BRK-D-STK-09",
+        "BRK-D-TRD-23"
+      ]
+    },
+    "heroId": "BRK-A-NAV-01",
+    "heroPredictedCause": "MissedDividendCash",
+    "heroSuggestedAction": "PostCashAndRerun",
+    "heroWasHeldOut": true,
+    "heroHeldOutPredictedCause": "UnitsVsNavResidual"
+  },
+  "notes": [
+    "Auto-match precision is true positives divided by auto-match recommendations. A true positive is a seeded exact-key match.",
+    "False auto-match rate is auto-match recommendations whose labelled action is not AutoMatch, divided by the rows in that slice.",
+    "The ML.NET figures are from this process. In-sample accuracy is optimistic. Out-of-fold is the figure to quote for generalization.",
+    "The optional IChatClient investigator was not called. No Azure OpenAI or Ollama endpoint was configured for this run.",
+    "Latency is the wall time of this run and will differ by machine. It is not a release gate."
+  ]
+}

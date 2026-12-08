@@ -1,0 +1,46 @@
+<main class="page">
+  <h1>Governance log</h1>
+  <p class="lede">Append-only. Each line records the model version, the prompt version, the cited evidence, the decision and the reviewer. Nothing here is rewritten.</p>
+  @if (breakId) {
+    <p>Filtered to <span class="mono">{{ breakId }}</span>. <a routerLink="/governance">Show all</a></p>
+  }
+  <div class="table-wrap">
+    @if (rows().length === 0) {
+      <p class="empty">No decisions have been recorded yet. Approve, reject or return a break to write the first line.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Break</th>
+            <th>Decision</th>
+            <th>Reviewer</th>
+            <th>Model</th>
+            <th>Prompt</th>
+            <th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <td class="mono">{{ row.recordedAt }}</td>
+              <td>
+                <a [routerLink]="['/breaks', row.breakId]">{{ row.breakTitle }}</a>
+                <div class="mono">{{ row.breakId }}</div>
+              </td>
+              <td>
+                <span class="chip" [class.good]="row.decision === 'Approve'" [class.bad]="row.decision === 'Reject'">{{ row.decision }}</span>
+                <div>{{ row.recommendedActionLabel }}</div>
+                <div>{{ row.note }}</div>
+              </td>
+              <td>{{ row.reviewer }}</td>
+              <td class="mono">{{ row.modelVersion }}</td>
+              <td class="mono">{{ row.promptVersion }}</td>
+              <td class="mono">{{ row.evidenceIds.join(', ') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</main>

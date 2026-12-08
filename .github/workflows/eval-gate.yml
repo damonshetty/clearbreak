@@ -1,0 +1,33 @@
+name: eval-gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/clearbreak-ui/package-lock.json
+
+      - name: Test
+        run: dotnet test ClearBreak.sln -c Release --nologo
+
+      - name: Eval gate
+        run: dotnet run -c Release --project src/ClearBreak.Eval --nologo
+
+      - name: Build the workbench
+        working-directory: web/clearbreak-ui
+        run: |
+          npm ci
+          npm run build

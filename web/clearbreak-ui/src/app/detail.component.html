@@ -1,0 +1,91 @@
+<main class="page">
+  <a class="back" routerLink="/">Back to the queue</a>
+  @if (detail(); as item) {
+    <div class="heading">
+      <div>
+        <h1>{{ item.summary.title }}</h1>
+        <div class="badges">
+          @if (item.summary.demoCase) { <span class="chip demo">Demo case</span> }
+          <span class="chip">{{ item.summary.breakType }}</span>
+          <span class="chip" [class.high]="item.summary.severity === 'High'" [class.medium]="item.summary.severity === 'Medium'" [class.low]="item.summary.severity === 'Low'">{{ item.summary.severity }} · {{ item.summary.ageing }}</span>
+          <span class="chip">{{ item.summary.status }}</span>
+          <span class="mono">{{ item.summary.id }}</span>
+        </div>
+      </div>
+      <p>{{ item.summary.fundName }}<br />{{ gapLabel(item.summary.signedGap, item.summary.currency) }}</p>
+    </div>
+
+    <section class="layers">
+      <article class="card">
+        <p class="kicker">Deterministic matcher</p>
+        <h2>{{ item.summary.matcherExact ? 'Exact key match' : 'Left open' }}</h2>
+        <p>{{ item.summary.matcherReason }}</p>
+      </article>
+      <article class="card">
+        <p class="kicker">ML.NET suggestion</p>
+        <h2>{{ item.scorerAction }}</h2>
+        <p>{{ item.scorerCause }} · confidence {{ item.scorerConfidence | number:'1.2-2' }}. Trained on this synthetic set. Not a posting control.</p>
+        @if (item.summary.demoCase) {
+          <p>This figure includes the demo break in the training rows. The held-out call is on the Adoption page.</p>
+        }
+      </article>
+      <article class="card primary">
+        <p class="kicker">Investigator · {{ item.provider }}</p>
+        <h2>{{ item.summary.recommendedActionLabel }}</h2>
+        <p>Confidence {{ item.summary.confidence | number:'1.2-2' }}. A human still has to decide.</p>
+      </article>
+    </section>
+
+    <p class="reason">{{ item.reason }}</p>
+
+    <div class="layout">
+      <section class="evidence">
+        <h2>Evidence</h2>
+        @for (row of item.evidence; track row.id) {
+          <article class="item" [class.cited]="row.cited">
+            <header>
+              <span class="mono">{{ row.id }}</span>
+              <span class="chip">{{ row.kind }}</span>
+              @if (row.cited) { <span class="chip cited">Cited</span> }
+            </header>
+            <p><strong>{{ row.title }}.</strong> {{ row.detail }}</p>
+          </article>
+        }
+      </section>
+      <section class="decision">
+        <h2>Human decision</h2>
+        @if (!item.canDecide) {
+          @if (saved()) {
+            <p class="ok">Recorded. Approval does not post to a ledger. <a routerLink="/governance" [queryParams]="{ breakId: item.summary.id }">View the governance line</a>.</p>
+          } @else {
+            <p class="ok">This break already has a decision. The governance log was not rewritten.</p>
+            <p><a routerLink="/governance" [queryParams]="{ breakId: item.summary.id }">Open the governance log</a></p>
+          }
+        } @else {
+          <form (ngSubmit)="decide('Approve')">
+            <label>Reviewer
+              <input name="reviewer" [(ngModel)]="reviewer" autocomplete="name" />
+            </label>
+            <label>Note
+              <textarea name="note" rows="4" [(ngModel)]="note"></textarea>
+            </label>
+            @if (error()) { <p class="error">{{ error() }}</p> }
+            <div class="actions">
+              <button class="approve" type="submit" [disabled]="!ready()">Approve</button>
+              <button class="reject" type="button" [disabled]="!ready()" (click)="decide('Reject')">Reject</button>
+              <button type="button" [disabled]="!ready()" (click)="decide('Return')">Return</button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+
+    <details class="ground">
+      <summary>Synthetic ground truth</summary>
+      <p>{{ item.groundTruth.note }}</p>
+      <p>Seeded cause {{ item.groundTruth.seedCause }}. Expected action {{ item.groundTruth.expectedAction }}.</p>
+      <p class="mono">Model {{ item.modelVersion }}</p>
+      <p class="mono">Prompt {{ item.promptVersion }}</p>
+    </details>
+  }
+</main>

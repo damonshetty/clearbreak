@@ -1,0 +1,73 @@
+<main class="page">
+  <h1>Break queue</h1>
+  <p class="lede">Cash, stock and NAV breaks on the synthetic ledger. Nothing is posted from this queue.</p>
+  <form class="filters" (ngSubmit)="load()">
+    <input name="q" [(ngModel)]="q" placeholder="Search title, fund or id" aria-label="Search breaks" />
+    <select name="fund" [(ngModel)]="fund" aria-label="Fund" (change)="load()">
+      <option value="">All funds</option>
+      <option value="FUND-A">Fund A · Northwind</option>
+      <option value="FUND-B">Fund B · Harbour</option>
+      <option value="FUND-C">Fund C · Meridian</option>
+      <option value="FUND-D">Fund D · Cedar</option>
+    </select>
+    <select name="type" [(ngModel)]="type" aria-label="Break type" (change)="load()">
+      <option value="">All types</option>
+      <option>Cash</option>
+      <option>Stock</option>
+      <option>Nav</option>
+    </select>
+    <select name="status" [(ngModel)]="status" aria-label="Status" (change)="load()">
+      <option value="">All statuses</option>
+      <option>Open</option>
+      <option>Approved</option>
+      <option>Rejected</option>
+      <option>Returned</option>
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+  <div class="table-wrap">
+    @if (rows().length === 0) {
+      <p class="empty">No breaks match this filter.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Break</th>
+            <th>Fund</th>
+            <th>Type</th>
+            <th>Age</th>
+            <th>Gap</th>
+            <th>Matcher</th>
+            <th>Recommendation</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr class="clickable" [routerLink]="['/breaks', row.id]">
+              <td>
+                <div>{{ row.title }}</div>
+                <div class="mono">{{ row.id }} · {{ row.bookDate }}
+                  @if (row.demoCase) { <span class="chip demo">Demo case</span> }
+                </div>
+              </td>
+              <td>{{ row.fundName }}</td>
+              <td><span class="chip">{{ row.breakType }}</span></td>
+              <td>
+                <span class="chip" [class.high]="row.severity === 'High'" [class.medium]="row.severity === 'Medium'" [class.low]="row.severity === 'Low'">{{ row.severity }}</span>
+                <div>{{ row.ageing }}</div>
+              </td>
+              <td>{{ gapLabel(row.signedGap, row.currency) }}</td>
+              <td>{{ row.matcherExact ? 'Exact key match' : 'Left open' }}</td>
+              <td>
+                {{ row.recommendedActionLabel }}
+                @if (row.refused) { <div class="chip bad">Refused</div> }
+              </td>
+              <td>{{ row.status }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</main>

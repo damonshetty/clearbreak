@@ -1,0 +1,10 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.angular
+**/*.db
+src/ClearBreak.Api/wwwroot
+TestResults

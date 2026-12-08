@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.db
+*.db-shm
+*.db-wal
+src/ClearBreak.Api/wwwroot/
+web/clearbreak-ui/node_modules/
+web/clearbreak-ui/dist/
+web/clearbreak-ui/.angular/
+appsettings.*.local.json
+.env
+*.log
+TestResults/
