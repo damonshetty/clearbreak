@@ -2,6 +2,34 @@
 
 Synthetic data. Personal portfolio project. Not a fund-administration system.
 
+## At a glance
+
+**What it does:** Fund-operations reconciliation: finds cash, stock and NAV breaks between a fund's books and its custodian, explains each one from retrieved evidence, and waits for a person to decide.
+
+**Why it matters in finance:** Reconciliation breaks are daily work in fund administration and asset servicing. Missed dividends, price mismatches, FX timing and stale settlement instructions all have to be explained and cleared before a NAV can be signed off. ClearBreak shows how deterministic matching, an ML.NET classifier and a grounded investigator can speed that up while keeping a human approval and an audit trail.
+
+**Live demo:** _coming soon (link to be added once deployed)._
+
+**Built with:** C# / .NET 8, ASP.NET Core minimal APIs, ML.NET, SQLite, Angular. All data is synthetic.
+
+## Screenshots
+
+**Break queue**
+
+![Break queue](docs/screenshots/queue.png)
+
+**Break detail: evidence, ML.NET hint and investigator recommendation**
+
+![Break detail: evidence, ML.NET hint and investigator recommendation](docs/screenshots/break-detail.png)
+
+**Governance log**
+
+![Governance log](docs/screenshots/governance.png)
+
+**Adoption page with measured results**
+
+![Adoption page with measured results](docs/screenshots/adoption.png)
+
 ClearBreak is a fund-operations reconciliation workbench on a **made-up ledger**. It finds cash, stock, and NAV breaks between fictional fund books and fictional custodian statements, shows the evidence it actually retrieved, recommends an action, and waits for a person to approve, reject, or return it. Nothing is posted to a ledger. There are no real accounts, clients, custodians, or prices.
 
 Built as a portfolio piece for an AI engineering / operations-technology conversation. It is a teaching model of breaks, evidence, and a human gate. It is not something an asset manager would run.
