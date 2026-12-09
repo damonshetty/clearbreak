@@ -51,6 +51,7 @@ public sealed record BreakDetailView(
     string Reason,
     string? RefusalReason,
     string Provider,
+    string RequestedProvider,
     string ModelVersion,
     string PromptVersion,
     string ScorerCause,
@@ -60,7 +61,13 @@ public sealed record BreakDetailView(
     IReadOnlyList<string> RetrievedIds,
     IReadOnlyList<EvidenceView> Evidence,
     GroundTruthView GroundTruth,
-    bool CanDecide);
+    bool CanDecide,
+    bool FellBackToTemplate,
+    string? FallbackReason,
+    int PromptTokens,
+    int CompletionTokens,
+    decimal? EstimatedCostUsd,
+    string CostNote);
 
 public sealed record GovernanceView(
     long Id,
@@ -88,7 +95,12 @@ public sealed record HealthView(
     string ModelVersion,
     string PromptVersion,
     string AsOf,
-    string Banner);
+    string Banner,
+    bool HostedEnabled,
+    string HostedStatus,
+    decimal EstimatedCostTodayUsd,
+    decimal DailyCostCapUsd,
+    int TemplateFallbacks);
 
 public interface IBreakDesk
 {
@@ -107,23 +119,38 @@ public sealed class BreakDesk : IBreakDesk
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private readonly ClearBreakDb _db;
+    private readonly HostedLlmSettings _settings;
 
-    public BreakDesk(ClearBreakDb db) => _db = db;
+    public BreakDesk(ClearBreakDb db, HostedLlmSettings settings)
+    {
+        _db = db;
+        _settings = settings;
+    }
 
     public HealthView Health()
     {
         var investigation = _db.Investigations.AsNoTracking().FirstOrDefault();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var rows = _db.Investigations.AsNoTracking().ToList();
+        var cost = rows
+            .Where(item => DateOnly.FromDateTime(item.InvestigatedAt.UtcDateTime) == today)
+            .Sum(item => item.EstimatedCostUsd ?? 0m);
         return new HealthView(
             "ok",
             _db.Funds.Count(),
             _db.Breaks.Count(),
             _db.Breaks.Count(item => item.Status == BreakStatus.Open),
             _db.GovernanceEntries.Count(),
-            investigation?.Provider ?? "Extractive",
+            _settings.ProviderName,
             investigation?.ModelVersion ?? "",
             investigation?.PromptVersion ?? "",
             BookClock.AsOf.ToString("yyyy-MM-dd HH:mm 'UTC'"),
-            Banner);
+            Banner,
+            _settings.HostedEnabled,
+            _settings.Status,
+            cost,
+            _settings.DailyUsdCap,
+            rows.Count(item => item.FellBackToTemplate));
     }
 
     public IReadOnlyList<QueueItemView> Queue()
@@ -209,6 +236,7 @@ public sealed class BreakDesk : IBreakDesk
             investigation?.Reason ?? "This break has not been investigated.",
             investigation?.RefusalReason,
             investigation?.Provider ?? "",
+            investigation?.RequestedProvider ?? investigation?.Provider ?? "",
             investigation?.ModelVersion ?? "",
             investigation?.PromptVersion ?? "",
             investigation?.ScorerCause ?? "",
@@ -221,7 +249,13 @@ public sealed class BreakDesk : IBreakDesk
                 breakCase.SeedCause.ToString(),
                 breakCase.ExpectedAction.ToString(),
                 "Labelled cause for the synthetic golden set. It is not an input to the matcher, the scorer or the investigator."),
-            breakCase.Status == BreakStatus.Open);
+            breakCase.Status == BreakStatus.Open,
+            investigation?.FellBackToTemplate ?? false,
+            investigation?.FallbackReason,
+            investigation?.PromptTokens ?? 0,
+            investigation?.CompletionTokens ?? 0,
+            investigation?.EstimatedCostUsd,
+            investigation?.CostNote ?? "");
     }
 
     public GovernanceView Decide(string id, string reviewer, DecisionKind decision, string note)

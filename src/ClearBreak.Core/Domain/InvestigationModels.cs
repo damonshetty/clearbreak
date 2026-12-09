@@ -36,10 +36,17 @@ public sealed record NarrativeResult
     };
 }
 
-public sealed class InvestigatorOutcome
+public sealed record InvestigatorOutcome
 {
     public required NarrativeResult Narrative { get; init; }
+    public NarrativeResult? Draft { get; init; }
     public required int CitationViolationsBeforeGuard { get; init; }
+    public bool FellBackToTemplate { get; init; }
+    public string? FallbackReason { get; init; }
+    public int PromptTokens { get; init; }
+    public int CompletionTokens { get; init; }
+    public decimal? EstimatedCostUsd { get; init; }
+    public string CostNote { get; init; } = "";
 }
 
 public sealed class RetrievalBundle
@@ -84,6 +91,7 @@ public sealed class StoredInvestigation
 {
     public string BreakId { get; set; } = "";
     public string Provider { get; set; } = "";
+    public string RequestedProvider { get; set; } = "";
     public string ModelVersion { get; set; } = "";
     public string PromptVersion { get; set; } = "";
     public string PromptSha256 { get; set; } = "";
@@ -102,4 +110,10 @@ public sealed class StoredInvestigation
     public RecommendedAction ScorerAction { get; set; }
     public double LatencyMs { get; set; }
     public DateTimeOffset InvestigatedAt { get; set; }
+    public bool FellBackToTemplate { get; set; }
+    public string? FallbackReason { get; set; }
+    public int PromptTokens { get; set; }
+    public int CompletionTokens { get; set; }
+    public decimal? EstimatedCostUsd { get; set; }
+    public string CostNote { get; set; } = "";
 }

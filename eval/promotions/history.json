@@ -1,0 +1,48 @@
+{
+  "decisions": [
+    {
+      "id": "baseline-extractive",
+      "scorecardKey": "template",
+      "recordedAt": "2026-12-06T20:19:32Z",
+      "subject": "extractive-investigator-1.0.0",
+      "promptVersion": "investigator.v1",
+      "reviewer": "Damon Shetty",
+      "signedOff": true,
+      "baseline": true,
+      "note": "The template is the investigator on the desk. Damon Shetty signed off this baseline. It is not an LLM promotion."
+    },
+    {
+      "id": "challenger-ungrounded-scripted",
+      "scorecardKey": "scriptedControl",
+      "recordedAt": "2026-12-09T12:00:00Z",
+      "subject": "ungrounded-scripted-1.0.0",
+      "promptVersion": "investigator.v1",
+      "reviewer": "Damon Shetty",
+      "signedOff": false,
+      "baseline": false,
+      "note": "Scripted challenger, run on the fixed break set as a control. It does not beat the template. Damon Shetty did not sign off. Not promoted."
+    },
+    {
+      "id": "challenger-hosted",
+      "scorecardKey": "hosted",
+      "recordedAt": "2026-12-09T12:00:00Z",
+      "subject": "azure-openai",
+      "promptVersion": "investigator.v1",
+      "reviewer": "Damon Shetty",
+      "signedOff": false,
+      "baseline": false,
+      "note": "The hosted provider was not run for this demo, and the live site has no API key. There is no score to compare. Damon Shetty did not sign off. Not promoted."
+    },
+    {
+      "id": "challenger-local",
+      "scorecardKey": "local",
+      "recordedAt": "2026-12-09T12:00:00Z",
+      "subject": "ollama",
+      "promptVersion": "investigator.v1",
+      "reviewer": "Damon Shetty",
+      "signedOff": false,
+      "baseline": false,
+      "note": "The local model was not run. There is no score to compare. Damon Shetty did not sign off. Not promoted."
+    }
+  ]
+}

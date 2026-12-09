@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ApiService, BreakDetail, gapLabel } from './api.service';
+import { ApiService, BreakDetail, gapLabel, usd } from './api.service';
 
 @Component({
   selector: 'app-detail',
@@ -18,6 +18,7 @@ export class DetailComponent implements OnInit {
   reviewer = '';
   note = '';
   readonly gapLabel = gapLabel;
+  readonly usd = usd;
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {

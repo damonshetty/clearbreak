@@ -262,7 +262,8 @@ public class SecretScanTests
         var files = roots.Where(Directory.Exists).SelectMany(dir => Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories))
             .Append(Path.Combine(root, "README.md"))
             .Append(Path.Combine(root, "docker-compose.yml"))
-            .Append(Path.Combine(root, "Dockerfile"));
+            .Append(Path.Combine(root, "Dockerfile"))
+            .Append(Path.Combine(root, ".env.example"));
         foreach (var file in files)
         {
             if (!File.Exists(file) ||
@@ -274,7 +275,8 @@ public class SecretScanTests
             }
 
             var extension = Path.GetExtension(file);
-            if (extension is not (".cs" or ".json" or ".md" or ".yml" or ".yaml" or ".html" or ".ts" or ".css"))
+            var envExample = string.Equals(Path.GetFileName(file), ".env.example", StringComparison.Ordinal);
+            if (!envExample && extension is not (".cs" or ".json" or ".md" or ".yml" or ".yaml" or ".html" or ".ts" or ".css"))
             {
                 continue;
             }

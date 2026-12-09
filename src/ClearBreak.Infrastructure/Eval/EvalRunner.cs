@@ -107,12 +107,14 @@ public sealed class EvalRunner
                 HeroWasHeldOut = scorerEval.HeroWasHeldOut,
                 HeroHeldOutPredictedCause = scorerEval.HeroHeldOutPredictedCause
             },
+            Scorecard = InvestigatorScorecard.Run(book),
             Notes =
             [
                 "Auto-match precision is true positives divided by auto-match recommendations. A true positive is a seeded exact-key match.",
                 "False auto-match rate is auto-match recommendations whose labelled action is not AutoMatch, divided by the rows in that slice.",
                 "The ML.NET figures are from this process. In-sample accuracy is optimistic. Out-of-fold is the figure to quote for generalization.",
-                "The optional IChatClient investigator was not called. No Azure OpenAI or Ollama endpoint was configured for this run.",
+                "The scorecard runs the template and a scripted ungrounded control. Local and hosted providers are marked not run unless CLEARBREAK_EVAL_LOCAL or CLEARBREAK_EVAL_HOSTED is 1. A provider that was not run has no accuracy, latency or cost.",
+                "An LLM replaces the template only if it beats the template on that scorecard and a person signs off.",
                 "Latency is the wall time of this run and will differ by machine. It is not a release gate."
             ]
         };
@@ -227,6 +229,7 @@ public sealed class EvalReport
     public ComponentMetrics Deterministic { get; init; } = new();
     public ComponentMetrics Investigator { get; init; } = new();
     public MlNetReport MlNet { get; init; } = new();
+    public ScorecardReport Scorecard { get; init; } = new();
     public IReadOnlyList<string> Notes { get; init; } = [];
 }
 
@@ -311,5 +314,20 @@ public static class EvalPaths
         }
 
         return null;
+    }
+
+    public static string? FindEvalSummaryFile()
+    {
+        var candidates = new List<string>
+        {
+            Path.Combine(AppContext.BaseDirectory, "eval-summary.json")
+        };
+        var root = FindRepoRoot();
+        if (root is not null)
+        {
+            candidates.Add(Path.Combine(root, "eval", "results", "latest.json"));
+        }
+
+        return candidates.FirstOrDefault(File.Exists);
     }
 }

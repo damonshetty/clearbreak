@@ -8,11 +8,14 @@
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Queue</a>
       <a routerLink="/governance" routerLinkActive="active">Governance log</a>
       <a routerLink="/adoption" routerLinkActive="active">Adoption</a>
+      <a routerLink="/versions" routerLinkActive="active">Versions</a>
+      <a routerLink="/about" routerLinkActive="active">About</a>
     </nav>
     @if (health(); as info) {
       <div class="clock">
         <b>Books as of {{ info.asOf }}</b>
         {{ info.provider }} · {{ info.promptVersion }}
+        <span>{{ info.hostedEnabled ? 'Hosted model on' : 'Hosted model off' }} · cost today {{ usd(info.estimatedCostTodayUsd) }} · cap {{ usd(info.dailyCostCapUsd) }}</span>
       </div>
     }
   </header>

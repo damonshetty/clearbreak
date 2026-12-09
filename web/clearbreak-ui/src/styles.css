@@ -152,6 +152,23 @@ tr.clickable:hover { background: #faf6ef; }
 .recommendation { margin-top: 16px; }
 .recommendation p { line-height: 1.5; }
 .empty { padding: 24px; color: var(--muted); }
+.demo-panel { margin-bottom: 18px; padding: 16px 18px 8px; }
+.demo-panel h2 { font-family: Georgia, "Palatino Linotype", serif; font-size: 26px; font-weight: 600; }
+.demo-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.demo-list li { padding: 10px 0; border-top: 1px solid var(--line); line-height: 1.45; }
+.demo-list a, .lede a, .doc a, .note a { color: var(--copper); }
+.note { color: var(--muted); margin: 12px 0 8px; }
+.section-label { font-size: 18px; margin: 8px 0 12px; }
+.clock span { display: block; }
+.scorecard { margin-top: 16px; }
+.scorecard table { min-width: 760px; }
+.doc { display: grid; gap: 12px; }
+.doc h2, .doc h3 { margin: 8px 0 0; }
+.doc p, .doc li { line-height: 1.5; }
+.doc table { font-size: 13px; }
+.doc code { font-family: Consolas, "Courier New", monospace; font-size: 12px; background: #efe8dc; padding: 0 4px; border-radius: 4px; }
+.jump { display: flex; gap: 14px; margin: 0 0 16px; }
+.jump a { color: var(--copper); }
 
 @media (max-width: 900px) {
   .layers, .layout, .metrics { grid-template-columns: 1fr; }
