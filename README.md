@@ -8,7 +8,7 @@ Synthetic data. Personal portfolio project. Not a fund-administration system.
 
 **Why it matters in finance:** Reconciliation breaks are daily work in fund administration and asset servicing. Missed dividends, price mismatches, FX timing and stale settlement instructions all have to be explained and cleared before a NAV can be signed off. ClearBreak shows how deterministic matching, an ML.NET classifier and a grounded investigator can speed that up while keeping a human approval and an audit trail.
 
-**Live demo:** _coming soon (link to be added once deployed)._
+**Live demo:** <https://ca-clearbreak.wonderfultree-debc972e.uksouth.azurecontainerapps.io/> (synthetic data only). It runs on scale-to-zero hosting, so the first load after a quiet spell can take up to about a minute while the app wakes up; after that it is quick. Each wake-up starts again from the seeded demo book, so decisions made by earlier visitors are cleared.
 
 **Built with:** C# / .NET 8, ASP.NET Core minimal APIs, ML.NET, SQLite, Angular. All data is synthetic.
 
