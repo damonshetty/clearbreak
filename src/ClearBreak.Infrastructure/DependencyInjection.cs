@@ -1,4 +1,3 @@
-using System.ClientModel;
 using System.Text.RegularExpressions;
 using ClearBreak.Core.Investigation;
 using ClearBreak.Infrastructure.Desk;
@@ -12,8 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using OpenAI;
-using OpenAI.Chat;
+using Microsoft.Extensions.Logging;
 
 namespace ClearBreak.Infrastructure;
 
@@ -23,8 +21,10 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("ClearBreak") ?? "Data Source=clearbreak.db";
         EnsureDirectory(connectionString);
-        var provider = configuration["Investigator:Provider"] ?? "Extractive";
+        var settings = HostedLlmSettings.Resolve(configuration);
 
+        services.AddSingleton(settings);
+        services.AddSingleton<ExplanationCostLedger>();
         services.AddSingleton<AppendOnlyGovernanceInterceptor>();
         services.AddDbContext<ClearBreakDb>((sp, options) =>
         {
@@ -37,7 +37,7 @@ public static class DependencyInjection
         services.AddSingleton<IBreakMatcher, DeterministicMatcher>();
         services.AddSingleton<IEvidenceRetriever, EvidenceRetriever>();
         services.AddSingleton<IBreakScorer>(_ => new MlNetBreakScorer(SyntheticBookFactory.Create().Breaks, config));
-        RegisterInvestigator(services, configuration, provider);
+        RegisterInvestigator(services, settings);
         services.AddSingleton<InvestigationPipeline>();
         services.AddScoped<DatabaseSeeder>();
         services.AddScoped<IBreakDesk, BreakDesk>();
@@ -45,57 +45,54 @@ public static class DependencyInjection
         return services;
     }
 
-    private static void RegisterInvestigator(IServiceCollection services, IConfiguration configuration, string provider)
+    private static void RegisterInvestigator(IServiceCollection services, HostedLlmSettings settings)
     {
-        if (provider.Equals("Extractive", StringComparison.OrdinalIgnoreCase))
+        if (settings.HostedEnabled)
         {
-            services.AddSingleton<IInvestigator, ExtractiveInvestigator>();
+            services.AddSingleton<IChatClient>(_ => CreateChatClient(settings.Deployment!, settings.ApiKey!, settings.Endpoint!));
+            services.AddSingleton<IInvestigator>(sp => BuildGrounded(sp, settings, enforceCostCap: true));
             return;
         }
 
-        if (provider.Equals("AzureOpenAI", StringComparison.OrdinalIgnoreCase))
+        if (settings.LocalSelected)
         {
-            var endpoint = configuration["Investigator:AzureOpenAI:Endpoint"];
-            var deployment = configuration["Investigator:AzureOpenAI:Deployment"];
-            var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
-            if (string.IsNullOrWhiteSpace(endpoint) || string.IsNullOrWhiteSpace(deployment) || string.IsNullOrWhiteSpace(apiKey))
+            services.AddSingleton<IChatClient>(_ => CreateChatClient(settings.Deployment!, "ollama", settings.Endpoint!));
+            services.AddSingleton<IInvestigator>(sp => BuildGrounded(sp, settings, enforceCostCap: false));
+            return;
+        }
+
+        services.AddSingleton<IInvestigator>(sp =>
+        {
+            if (settings.RequestedHosted)
             {
-                throw new InvalidOperationException(
-                    "Azure OpenAI is selected. Set Investigator:AzureOpenAI:Endpoint, Investigator:AzureOpenAI:Deployment, and the AZURE_OPENAI_API_KEY environment variable. Do not put the key in a config file.");
+                sp.GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("ClearBreak.Investigator")
+                    .LogWarning("{Status}", settings.Status);
             }
 
-            services.AddSingleton<IChatClient>(_ => CreateChatClient(deployment, apiKey, endpoint));
-            services.AddSingleton<IInvestigator>(sp => new ChatInvestigator(
-                sp.GetRequiredService<IChatClient>(),
-                VersionedAssets.Prompt(),
-                "azure-openai:" + deployment));
-            return;
-        }
-
-        if (provider.Equals("Ollama", StringComparison.OrdinalIgnoreCase))
-        {
-            var endpoint = configuration["Investigator:Ollama:Endpoint"] ?? "http://localhost:11434/v1";
-            var model = configuration["Investigator:Ollama:Model"] ?? "llama3.2";
-            services.AddSingleton<IChatClient>(_ => CreateChatClient(model, "ollama", endpoint));
-            services.AddSingleton<IInvestigator>(sp => new ChatInvestigator(
-                sp.GetRequiredService<IChatClient>(),
-                VersionedAssets.Prompt(),
-                "ollama:" + model));
-            return;
-        }
-
-        throw new InvalidOperationException(
-            $"Unknown Investigator:Provider '{provider}'. Use Extractive, AzureOpenAI or Ollama.");
+            return new ExtractiveInvestigator();
+        });
     }
 
-    private static IChatClient CreateChatClient(string model, string apiKey, string endpoint)
+    private static GroundedChatInvestigator BuildGrounded(
+        IServiceProvider services,
+        HostedLlmSettings settings,
+        bool enforceCostCap)
     {
-        var chat = new ChatClient(
-            model,
-            new ApiKeyCredential(apiKey),
-            new OpenAIClientOptions { Endpoint = new Uri(endpoint) });
-        return chat.AsIChatClient();
+        var chat = new ChatInvestigator(
+            services.GetRequiredService<IChatClient>(),
+            VersionedAssets.Prompt(),
+            settings.ProviderName);
+        return new GroundedChatInvestigator(
+            chat,
+            services.GetRequiredService<ExplanationCostLedger>(),
+            settings,
+            services.GetRequiredService<ILoggerFactory>().CreateLogger<GroundedChatInvestigator>(),
+            enforceCostCap);
     }
+
+    private static IChatClient CreateChatClient(string model, string apiKey, string endpoint) =>
+        OpenAiChat.Create(model, apiKey, endpoint);
 
     private static void EnsureDirectory(string connectionString)
     {

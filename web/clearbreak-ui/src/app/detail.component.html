@@ -33,6 +33,10 @@
         <p class="kicker">Investigator · {{ item.provider }}</p>
         <h2>{{ item.summary.recommendedActionLabel }}</h2>
         <p>Confidence {{ item.summary.confidence | number:'1.2-2' }}. A human still has to decide.</p>
+        @if (item.fellBackToTemplate) {
+          <p>Configured provider {{ item.requestedProvider }}. This text is the template. {{ item.fallbackReason }}</p>
+        }
+        <p>{{ item.costNote }} Estimated cost {{ usd(item.estimatedCostUsd) }}. Tokens {{ item.promptTokens }} in, {{ item.completionTokens }} out.</p>
       </article>
     </section>
 

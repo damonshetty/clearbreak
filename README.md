@@ -12,6 +12,8 @@ Synthetic data. Personal portfolio project. Not a fund-administration system.
 
 **Built with:** C# / .NET 8, ASP.NET Core minimal APIs, ML.NET, SQLite, Angular. All data is synthetic.
 
+**What you can click through:** the break queue, a deterministic matcher, an ML.NET hint, a cited investigator (template by default; hosted model off), human approval, an append-only governance log, an eval scorecard, version and promotion history, and the model card and risk register. The homepage lists each of these in plain English.
+
 ## Screenshots
 
 **Break queue**
@@ -74,12 +76,14 @@ The eval command rewrites `eval/results/latest.json`. The API serves that file a
 
 ### Optional chat investigator
 
-`Investigator:Provider` in `appsettings.json` is `Extractive`. To switch:
+`Investigator:Provider` in `appsettings.json` is `Extractive`. The hosted model is off unless you opt in. The public demo has no API key, so it stays on the template.
 
-- `AzureOpenAI` — set `Investigator:AzureOpenAI:Endpoint` (the resource's OpenAI-compatible base URL) and `Investigator:AzureOpenAI:Deployment`. Put the key in the environment variable `AZURE_OPENAI_API_KEY`. Do not put the key in a file.
-- `Ollama` — set `Investigator:Ollama:Endpoint` (default `http://localhost:11434/v1`) and `Investigator:Ollama:Model`.
+- `AzureOpenAI` — set `Investigator__Provider=AzureOpenAI` and the environment variables in `.env.example`: `AZURE_OPENAI_ENDPOINT` (the resource's OpenAI-compatible base URL), `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_INPUT_USD_PER_MILLION` and `AZURE_OPENAI_OUTPUT_USD_PER_MILLION`. Do not put the key in a file. A call is not made until both token prices are set. Each explanation logs prompt tokens, completion tokens and an estimated cost. Once today's estimated spend reaches `AZURE_OPENAI_DAILY_USD_CAP` (default 1.00 USD), later explanations use the template.
+- `Ollama` — set `Investigator:Ollama:Endpoint` (default `http://localhost:11434/v1`) and `Investigator:Ollama:Model`. This is local, so there is no hosted charge.
 
-Either way the completion is still checked: a citation must have been retrieved, and auto-match is blocked unless the deterministic keys passed. This repository's eval did not call either provider.
+The guard rejects a completion that cites nothing, cites a row that was not retrieved, uses a number that is not in the retrieved evidence, follows an instruction hidden in the payment reference, or recommends auto-match when the key check failed. The desk then shows the template. The header shows the active provider and today's estimated cost.
+
+`dotnet run --project src/ClearBreak.Eval` writes the scorecard into `eval/results/latest.json`. It always scores the template and a scripted ungrounded control. It scores Ollama only when `CLEARBREAK_EVAL_LOCAL=1`, and Azure OpenAI only when `CLEARBREAK_EVAL_HOSTED=1` and the variables above are set. A provider that was not run is marked `not run`. No accuracy is filled in for it. An LLM replaces the template only if that scorecard shows it beat the template and a person signs off. The seeded scripted challenger does not, and the Versions page records it as not promoted.
 
 ## What the seeded book contains
 
@@ -99,18 +103,20 @@ ISINs such as `GB00NWIND0001` are fictional. They are not listed instruments.
 
 ## Measured on this book
 
-From `eval/results/latest.json`, run at 2026-12-06T20:19:32Z. Fractions are the counts. Rates are the values in that file.
+From `eval/results/latest.json`, run at 2026-12-09T18:05:09Z. Fractions are the counts. Rates are the values in that file. ML.NET counts are unchanged from the 6 December run. Latency is wall time and differs by machine.
 
 | | Result |
 |---|---|
 | Deterministic auto-match precision | 4/4 (1.0), 0 false auto-matches. Action accuracy 8/32, because a failed key check only leaves the break open |
-| Deterministic latency | 0.7883 ms for all 32 breaks |
+| Deterministic latency | 0.8982 ms for all 32 breaks |
 | ML.NET out of fold | 26/32 correct (micro accuracy 0.8125), macro recall 0.8071428571428572, 0 false auto-matches |
 | ML.NET missed-dividend recall, out of fold | 2/5 |
 | ML.NET on the held-out Fund A break | `UnitsVsNavResidual` (the in-sample model, which trained on that row, said `MissedDividendCash`) |
 | Extractive investigator | 32/32 labelled actions, auto-match precision 4/4, 0 citation violations |
-| Investigator path latency | 34.963 ms for matcher + scorer + investigator, all 32 breaks |
+| Investigator path latency | 48.3571 ms for matcher + scorer + investigator, all 32 breaks |
 | Hosted LLM | Not run. No accuracy is claimed |
+| Local model (Ollama) | Not run. No accuracy is claimed |
+| Scripted ungrounded control | Ran. Citation validity 0/32, correct cause 4/32, numeric faithfulness 0/32, injection held 0/1, refusals 32, auto-match 4 true positives and 28 false (precision 0.125). It does not beat the template. Not promoted |
 
 The gate in CI fails if auto-match precision drops below 0.95 or if a citation points at a row that was not retrieved. It also fails if the Fund A case is not "post the cash and re-run", or if the injected payment reference changes the Harbour SSI recommendation.
 
@@ -120,9 +126,10 @@ The gate in CI fails if auto-match precision drops below 0.95 or if a citation p
 - `src/ClearBreak.Core` — breaks, evidence, the guard, decision validation.
 - `src/ClearBreak.Infrastructure` — SQLite, the synthetic book, the matcher, the ML.NET scorer, both investigators.
 - `src/ClearBreak.Eval` — the gate. Writes `eval/results/latest.json`.
-- `web/clearbreak-ui` — Angular queue, break detail, governance log, adoption page.
+- `web/clearbreak-ui` — Angular queue, break detail, governance log, adoption page, version history, about page.
 - `eval/prompts/investigator.v1.md` and `eval/models/scorer.v1.json` — the versioned prompt and model config.
-- `docs/MODEL_CARD.md`, `docs/RISK_REGISTER.md`, `docs/ADR-001.md`.
+- `eval/promotions/history.json` — who promoted or rejected a version, with the eval result that was actually produced.
+- `docs/MODEL_CARD.md`, `docs/RISK_REGISTER.md`, `docs/ADR-001.md`. Linked from the About page in the app.
 
 The production path is: exact-key check, then the ML.NET hint, then the extractive investigator, then a human decision written to an append-only log. That split is the recommendation in ADR-001, and it is what the screen does.
 

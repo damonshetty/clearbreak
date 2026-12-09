@@ -107,13 +107,25 @@ app.MapGet("/api/governance", (string? breakId, IBreakDesk desk) =>
 
 app.MapGet("/api/eval-summary", () =>
 {
-    var path = FindEvalSummary();
+    var path = EvalPaths.FindEvalSummaryFile();
     if (path is null)
     {
         return Results.Json(new { available = false, detail = "No committed eval summary was found. Run the eval runner." });
     }
 
     return Results.Content(File.ReadAllText(path), "application/json");
+});
+
+app.MapGet("/api/versions", () => Results.Ok(PromotionHistory.Read()));
+
+app.MapGet("/api/docs/{name}", (string name) =>
+{
+    if (name is not ("model-card" or "register"))
+    {
+        return Results.NotFound();
+    }
+
+    return Results.Ok(DocText.Load(name));
 });
 
 app.UseDefaultFiles();
@@ -123,21 +135,6 @@ app.Run();
 
 static bool IsSafeId(string id) =>
     id.Length is > 0 and <= 40 && id.All(static c => char.IsAsciiLetterOrDigit(c) || c == '-');
-
-static string? FindEvalSummary()
-{
-    var candidates = new List<string>
-    {
-        Path.Combine(AppContext.BaseDirectory, "eval-summary.json")
-    };
-    var root = EvalPaths.FindRepoRoot();
-    if (root is not null)
-    {
-        candidates.Add(Path.Combine(root, "eval", "results", "latest.json"));
-    }
-
-    return candidates.FirstOrDefault(File.Exists);
-}
 
 internal sealed record DecisionBody(string? Reviewer, string? Decision, string? Note);
 

@@ -1,6 +1,6 @@
 # Model card — ClearBreak break scorer
 
-This card describes the model that is actually wired into the workbench. The numbers are from the eval run committed in `eval/results/latest.json` (`evaluatedAt` 2026-12-06T20:19:32Z). Re-run `dotnet run --project src/ClearBreak.Eval` to reproduce them. Latency is the wall time of that process and is not a release gate.
+This card describes the model that is actually wired into the workbench. The numbers are from the eval run committed in `eval/results/latest.json` (`evaluatedAt` 2026-12-09T18:05:09Z). The ML.NET counts match the 6 December run. Re-run `dotnet run --project src/ClearBreak.Eval` to reproduce them. Latency is the wall time of that process and is not a release gate.
 
 ## Model
 
@@ -79,4 +79,4 @@ The workbench shows the suggestion beside the matcher and the investigator. Post
 
 ## The investigator this card sits next to
 
-On the same run the extractive investigator, which may cite only retrieved ledger rows, diary entries, and runbook paragraphs, recommended the labelled action on 32/32 breaks, with 0 citations outside the retrieved set. It recommended posting the Fund A cash. That behaviour is specified in `docs/ADR-001.md`. The optional Azure OpenAI / Ollama `IChatClient` path was not called in this run.
+On the same run the extractive investigator, which may cite only retrieved ledger rows, diary entries, and runbook paragraphs, recommended the labelled action on 32/32 breaks, with 0 citations outside the retrieved set. It recommended posting the Fund A cash. That behaviour is specified in `docs/ADR-001.md`. The scorecard in the eval file also compares an optional local model and an optional hosted model. In the committed run those two are marked not run. No accuracy, latency or cost is claimed for them. A scripted ungrounded control was run and was not promoted.

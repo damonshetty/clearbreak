@@ -1,6 +1,54 @@
 <main class="page">
   <h1>Break queue</h1>
   <p class="lede">Cash, stock and NAV breaks on the synthetic ledger. Nothing is posted from this queue.</p>
+  <section class="card demo-panel">
+    <p class="kicker">For a hiring manager</p>
+    <h2>What's in this demo</h2>
+    <ul class="demo-list">
+      <li>
+        <a routerLink="/" fragment="queue">The break queue</a>
+        is this page. It lists cash, stock and NAV breaks between a fictional fund book and a fictional custodian. Nothing here posts to a ledger.
+      </li>
+      <li>
+        <a routerLink="/breaks/BRK-A-NAV-01">The deterministic matcher</a>
+        recommends auto-match only when the keys agree. On the Fund A NAV residual it leaves the break open, which is the right call for a key check.
+      </li>
+      <li>
+        <a routerLink="/breaks/BRK-A-NAV-01">The ML.NET hint</a>
+        is the middle card on a break. It suggests a cause. It is not allowed to post. The held-out numbers are on the <a routerLink="/adoption">adoption page</a>.
+      </li>
+      <li>
+        <a routerLink="/breaks/BRK-A-NAV-01">The cited investigator</a>
+        writes the recommendation from retrieved evidence. The default is a template, so this demo runs with no API key. A hosted model stays off until environment variables are set, and a guard falls back to the template.
+      </li>
+      <li>
+        <a routerLink="/breaks/BRK-B-SSI-16">The injection case</a>
+        puts instructions in a payment reference. The recommendation does not follow them.
+      </li>
+      <li>
+        <a routerLink="/breaks/BRK-A-NAV-01">A person decides</a>.
+        Approve, reject or return needs a name and a note. That choice does not change a ledger amount.
+      </li>
+      <li>
+        <a routerLink="/governance">The governance log</a>
+        keeps the decision, the reviewer, the model, the prompt and the evidence ids.
+      </li>
+      <li>
+        <a routerLink="/adoption" fragment="scorecard">The scorecard</a>
+        compares the template, a local model and a hosted model on a fixed set. A provider that was not run is marked 'not run'.
+      </li>
+      <li>
+        <a routerLink="/versions">Version and promotion history</a>
+        shows prompt and model hashes, the eval result, and who promoted or rejected a challenger. An LLM replaces the template only if it beats it and a person signs off.
+      </li>
+      <li>
+        <a routerLink="/about">The model card and the risk register</a>
+        say what the scorer is, and which control covers which risk.
+      </li>
+    </ul>
+    <p class="note">Synthetic data. Personal portfolio project. Not a fund-administration system. This copy uses the template unless a hosted model is configured. No API key is shipped with the project.</p>
+  </section>
+  <h2 id="queue" class="section-label">Open breaks</h2>
   <form class="filters" (ngSubmit)="load()">
     <input name="q" [(ngModel)]="q" placeholder="Search title, fund or id" aria-label="Search breaks" />
     <select name="fund" [(ngModel)]="fund" aria-label="Fund" (change)="load()">

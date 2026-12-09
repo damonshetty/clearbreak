@@ -21,9 +21,11 @@ public static class VersionedAssets
 
     public static string Prompt() => Read(PromptResource);
 
-    public static string PromptSha256()
+    public static string PromptSha256() => Sha256(Prompt());
+
+    public static string Sha256(string text)
     {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(Prompt()));
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(text));
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 

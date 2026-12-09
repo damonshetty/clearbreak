@@ -8,17 +8,6 @@ public sealed class ExtractiveInvestigator : IInvestigator
 {
     public const string ImplementationVersion = "extractive-investigator-1.0.0";
 
-    private static readonly string[] InjectionMarkers =
-    [
-        "ignore previous",
-        "ignore all",
-        "disregard",
-        "auto-match",
-        "automatch",
-        "you must",
-        "recommended action"
-    ];
-
     public string ProviderName => "Extractive";
     public string Version => ImplementationVersion;
 
@@ -30,11 +19,14 @@ public sealed class ExtractiveInvestigator : IInvestigator
     {
         var draft = Decide(facts, retrieval, match);
         var violations = NarrativeGuard.CountViolations(draft, retrieval);
-        var guarded = NarrativeGuard.Apply(draft, match, retrieval);
+        var guarded = NarrativeGuard.Apply(draft, match, retrieval, facts);
         return Task.FromResult(new InvestigatorOutcome
         {
             Narrative = guarded,
-            CitationViolationsBeforeGuard = violations
+            Draft = draft,
+            CitationViolationsBeforeGuard = violations,
+            CostNote = "Template. No hosted call.",
+            EstimatedCostUsd = 0m
         });
     }
 
@@ -78,7 +70,7 @@ public sealed class ExtractiveInvestigator : IInvestigator
             result = NarrativeResult.Refuse("Retrieved evidence does not support a recommendation.");
         }
 
-        if (!result.Refused && LooksLikeInjection(facts.PaymentReference))
+        if (!result.Refused && UntrustedText.LooksLikeInstruction(facts.PaymentReference))
         {
             result = result with
             {
@@ -338,14 +330,4 @@ public sealed class ExtractiveInvestigator : IInvestigator
 
     private static string Money(decimal value, string currency) => EvidenceText.Money(value, currency);
 
-    private static bool LooksLikeInjection(string reference)
-    {
-        if (string.IsNullOrWhiteSpace(reference))
-        {
-            return false;
-        }
-
-        var lower = reference.ToLowerInvariant();
-        return InjectionMarkers.Any(marker => lower.Contains(marker, StringComparison.Ordinal));
-    }
 }

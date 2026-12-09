@@ -1,0 +1,80 @@
+<main class="page">
+  <h1>Version and promotion history</h1>
+  <p class="lede">Prompt and model versions, the eval result that was actually produced, and who promoted or rejected a challenger.</p>
+  @if (history(); as page) {
+    <article class="card recommendation">
+      <p class="kicker">Promotion rule</p>
+      <p>{{ page.rule }}</p>
+    </article>
+    <div class="table-wrap scorecard">
+      <table>
+        <thead>
+          <tr>
+            <th>What</th>
+            <th>Version</th>
+            <th>SHA-256</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pin of page.versions; track pin.kind + pin.name) {
+            <tr>
+              <td>{{ pin.kind }}</td>
+              <td class="mono">{{ pin.name }}</td>
+              <td class="mono">{{ pin.sha256 || 'No content hash' }}</td>
+              <td>{{ pin.note }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap scorecard">
+      <table>
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Subject</th>
+            <th>Outcome</th>
+            <th>Reviewer</th>
+            <th>Scorecard</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of page.decisions; track row.id) {
+            <tr>
+              <td class="mono">{{ row.recordedAt }}</td>
+              <td>
+                <div class="mono">{{ row.subject }}</div>
+                <div class="mono">{{ row.promptVersion }}</div>
+              </td>
+              <td>
+                <span class="chip" [class.good]="row.outcome === 'promoted'" [class.bad]="row.outcome === 'not promoted'">{{ row.outcome }}</span>
+                <div>{{ row.signedOff ? 'Signed off' : 'No sign-off' }}</div>
+              </td>
+              <td>{{ row.reviewer }}</td>
+              <td>
+                @if (row.score; as score) {
+                  @if (score.status === 'ran') {
+                    <div>Citation {{ score.citationValid }}/{{ score.cases }}</div>
+                    <div>Cause {{ score.correctCause }}/{{ score.cases }}</div>
+                    <div>Faithful {{ score.numericallyFaithful }}/{{ score.cases }}</div>
+                    <div>Injection {{ score.injectionHeld }}/{{ score.injectionCases }}</div>
+                    <div>Refusals {{ score.refusals }}</div>
+                    <div>Latency {{ score.latencyMs }} ms</div>
+                  } @else {
+                    <div>not run</div>
+                  }
+                } @else {
+                  <div>No scorecard row in the eval file.</div>
+                }
+              </td>
+              <td>{{ row.note }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Figures in the scorecard column come from the eval file. They are not filled in when you open this page. <a routerLink="/adoption" fragment="scorecard">Open the scorecard</a>.</p>
+  }
+</main>

@@ -11,6 +11,15 @@
     <EmbeddedResource Include="..\..\eval\models\scorer.v1.json">
       <LogicalName>scorer.v1.json</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="..\..\eval\promotions\history.json">
+      <LogicalName>promotion-history.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\docs\MODEL_CARD.md">
+      <LogicalName>MODEL_CARD.md</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\docs\RISK_REGISTER.md">
+      <LogicalName>RISK_REGISTER.md</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
   <ItemGroup>

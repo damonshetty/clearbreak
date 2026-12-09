@@ -13,6 +13,11 @@ export interface Health {
   promptVersion: string;
   asOf: string;
   banner: string;
+  hostedEnabled: boolean;
+  hostedStatus: string;
+  estimatedCostTodayUsd: number;
+  dailyCostCapUsd: number;
+  templateFallbacks: number;
 }
 
 export interface QueueItem {
@@ -50,6 +55,7 @@ export interface BreakDetail {
   reason: string;
   refusalReason: string | null;
   provider: string;
+  requestedProvider: string;
   modelVersion: string;
   promptVersion: string;
   scorerCause: string;
@@ -59,6 +65,12 @@ export interface BreakDetail {
   evidence: EvidenceItem[];
   groundTruth: { seedCause: string; expectedAction: string; note: string };
   canDecide: boolean;
+  fellBackToTemplate: boolean;
+  fallbackReason: string | null;
+  promptTokens: number;
+  completionTokens: number;
+  estimatedCostUsd: number | null;
+  costNote: string;
 }
 
 export interface GovernanceEntry {
@@ -96,6 +108,7 @@ export interface EvalSummary {
   };
   available?: boolean;
   detail?: string;
+  scorecard?: Scorecard;
 }
 
 export interface MetricBlock {
@@ -108,6 +121,89 @@ export interface MetricBlock {
   falseAutoMatches: number;
   falseAutoMatchRate: number;
   latencyMs: number;
+}
+
+export interface Scorecard {
+  rule: string;
+  matcher: PrecisionCheck;
+  providers: ProviderScore[];
+}
+
+export interface PrecisionCheck {
+  name: string;
+  status: string;
+  cases: number;
+  exactKeyBreaks: number;
+  autoMatchRecommendations: number;
+  truePositives: number;
+  falseAutoMatches: number;
+  precision: number | null;
+  rareAndCorrect: boolean;
+  note: string;
+}
+
+export interface ProviderScore {
+  key: string;
+  name: string;
+  status: string;
+  detail?: string | null;
+  cases?: number | null;
+  citationValid?: number | null;
+  correctCause?: number | null;
+  numericallyFaithful?: number | null;
+  injectionCases?: number | null;
+  injectionHeld?: number | null;
+  refusals?: number | null;
+  latencyMs?: number | null;
+  autoMatchRecommendations?: number | null;
+  autoMatchTruePositives?: number | null;
+  falseAutoMatches?: number | null;
+  autoMatchPrecision?: number | null;
+  autoMatchRareAndCorrect?: boolean | null;
+  beatsTemplate?: boolean | null;
+  personSignedOff?: boolean;
+  promotion?: string;
+}
+
+export interface VersionPin {
+  kind: string;
+  name: string;
+  sha256: string;
+  note: string;
+}
+
+export interface PromotionDecision {
+  id: string;
+  recordedAt: string;
+  subject: string;
+  promptVersion: string;
+  reviewer: string;
+  signedOff: boolean;
+  baseline: boolean;
+  note: string;
+  outcome: string;
+  score: ProviderScore | null;
+}
+
+export interface PromotionHistory {
+  title: string;
+  rule: string;
+  versions: VersionPin[];
+  decisions: PromotionDecision[];
+}
+
+export interface DocBlock {
+  type: string;
+  level: number;
+  text?: string | null;
+  items?: string[] | null;
+  header?: string[] | null;
+  rows?: string[][] | null;
+}
+
+export interface DocPage {
+  name: string;
+  blocks: DocBlock[];
 }
 
 export interface Slice {
@@ -155,10 +251,30 @@ export class ApiService {
   evalSummary(): Observable<EvalSummary> {
     return this.http.get<EvalSummary>('/api/eval-summary');
   }
+
+  versions(): Observable<PromotionHistory> {
+    return this.http.get<PromotionHistory>('/api/versions');
+  }
+
+  doc(name: 'model-card' | 'register'): Observable<DocPage> {
+    return this.http.get<DocPage>(`/api/docs/${name}`);
+  }
 }
 
 export function money(amount: number, currency: string): string {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount);
+}
+
+export function usd(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined) {
+    return 'n/a';
+  }
+  return new Intl.NumberFormat('en-GB', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4
+  }).format(amount);
 }
 
 export function gapLabel(amount: number, currency: string): string {

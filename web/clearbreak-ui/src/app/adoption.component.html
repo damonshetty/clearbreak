@@ -68,10 +68,99 @@
           }
           The extractive investigator got {{ report.investigator?.correct }}/{{ report.investigator?.count }} actions with
           {{ report.citationViolations }} citations outside the retrieved set. It costs no API call.
-          An Azure OpenAI or Ollama investigator can be switched on by config, but this run did not score one, so it is not promoted.
+          An Azure OpenAI or Ollama investigator can be switched on, but a provider is promoted only when the scorecard shows that it beat the template and a person signs off.
         </p>
-        <p>Read the full comparison in docs/ADR-001.md. The model card and the risk register sit beside it.</p>
+        <p>The model card and the risk register are on the <a routerLink="/about">About page</a>.</p>
       </article>
+      <section class="card scorecard" id="scorecard">
+        <p class="kicker">Investigator scorecard</p>
+        <h2>Template, local model, hosted model</h2>
+        @if (report.scorecard; as card) {
+          <p>{{ card.rule }}</p>
+          <p>
+            Auto-match check, {{ card.matcher.name }}:
+            {{ card.matcher.truePositives }}/{{ card.matcher.autoMatchRecommendations }}
+            precise, {{ card.matcher.falseAutoMatches }} false auto-matches,
+            {{ card.matcher.rareAndCorrect ? 'rare and correct' : 'not rare and correct' }}.
+            {{ card.matcher.note }}
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Check</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <th>{{ provider.name }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Status</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ provider.status }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Citation validity</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ fraction(provider, provider.citationValid) }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Correct cause</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ fraction(provider, provider.correctCause) }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Numeric faithfulness</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ fraction(provider, provider.numericallyFaithful) }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Injection held</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ injection(provider) }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Refusals</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ count(provider, provider.refusals) }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Latency</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ latency(provider) }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Auto-match rare and correct</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ rare(provider) }}</td>
+                  }
+                </tr>
+                <tr>
+                  <th>Promotion</th>
+                  @for (provider of card.providers; track provider.key) {
+                    <td>{{ provider.promotion || 'not promoted' }}</td>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          @for (provider of card.providers; track provider.key) {
+            @if (provider.detail) {
+              <p>{{ provider.name }}: {{ provider.detail }}</p>
+            }
+          }
+        } @else {
+          <p class="empty">This eval file has no scorecard section. Run the eval command to produce one. No figure is shown in its place.</p>
+        }
+      </section>
     }
   }
 </main>

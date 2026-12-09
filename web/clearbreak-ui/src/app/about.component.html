@@ -1,0 +1,80 @@
+<main class="page">
+  <h1>About and governance</h1>
+  <p class="lede">Synthetic data. Personal portfolio project. Not a fund-administration system. The two documents below are the model card and the risk register from this repository.</p>
+  <p class="jump">
+    <a href="#model-card">Model card</a>
+    <a href="#register">Risk register</a>
+  </p>
+
+  <article class="card doc" id="model-card">
+    @if (card(); as page) {
+      <ng-container *ngTemplateOutlet="blocks; context: { $implicit: page.blocks }" />
+    } @else {
+      <p class="empty">The model card is not loaded yet.</p>
+    }
+  </article>
+
+  <article class="card doc scorecard" id="register">
+    @if (register(); as page) {
+      <ng-container *ngTemplateOutlet="blocks; context: { $implicit: page.blocks }" />
+    } @else {
+      <p class="empty">The risk register is not loaded yet.</p>
+    }
+  </article>
+</main>
+
+<ng-template #blocks let-rows>
+  @for (block of rows; track $index) {
+    @switch (block.type) {
+      @case ('heading') {
+        @switch (block.level) {
+          @case (1) { <h2>{{ block.text }}</h2> }
+          @case (3) { <h3>{{ block.text }}</h3> }
+          @default { <h2>{{ block.text }}</h2> }
+        }
+      }
+      @case ('paragraph') {
+        <p>
+          @for (part of parts(block.text); track $index) {
+            @if (part.code) { <code>{{ part.text }}</code> } @else { {{ part.text }} }
+          }
+        </p>
+      }
+      @case ('list') {
+        <ul>
+          @for (item of block.items; track item) {
+            <li>
+              @for (part of parts(item); track $index) {
+                @if (part.code) { <code>{{ part.text }}</code> } @else { {{ part.text }} }
+              }
+            </li>
+          }
+        </ul>
+      }
+      @case ('table') {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                @for (cell of block.header; track cell) { <th>{{ cell }}</th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of block.rows; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td>
+                      @for (part of parts(cell); track $index) {
+                        @if (part.code) { <code>{{ part.text }}</code> } @else { {{ part.text }} }
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</ng-template>

@@ -50,11 +50,16 @@ public sealed class InvestigationPipeline
             .Select(citation => new StoredCitation(citation.EvidenceId, citation.Excerpt))
             .ToList();
 
+        var provider = outcome.FellBackToTemplate ? "Extractive" : _investigator.ProviderName;
+        var modelVersion = outcome.FellBackToTemplate
+            ? _scorer.ModelVersion + "+" + ExtractiveInvestigator.ImplementationVersion + "+fallback"
+            : ModelVersion;
         return new StoredInvestigation
         {
             BreakId = breakCase.Id,
-            Provider = _investigator.ProviderName,
-            ModelVersion = ModelVersion,
+            Provider = provider,
+            RequestedProvider = _investigator.ProviderName,
+            ModelVersion = modelVersion,
             PromptVersion = PromptVersion,
             PromptSha256 = PromptSha256,
             RecommendedAction = narrative.Action,
@@ -71,7 +76,13 @@ public sealed class InvestigationPipeline
             ScorerConfidence = score.Confidence,
             ScorerAction = score.SuggestedAction,
             LatencyMs = elapsed,
-            InvestigatedAt = DateTimeOffset.UtcNow
+            InvestigatedAt = DateTimeOffset.UtcNow,
+            FellBackToTemplate = outcome.FellBackToTemplate,
+            FallbackReason = outcome.FallbackReason,
+            PromptTokens = outcome.PromptTokens,
+            CompletionTokens = outcome.CompletionTokens,
+            EstimatedCostUsd = outcome.EstimatedCostUsd,
+            CostNote = outcome.CostNote
         };
     }
 }

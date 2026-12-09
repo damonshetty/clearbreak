@@ -8,8 +8,15 @@ namespace ClearBreak.Infrastructure.Investigation;
 public sealed class ScriptedChatClient : IChatClient
 {
     private readonly string _response;
+    private readonly UsageDetails? _usage;
 
-    public ScriptedChatClient(string response) => _response = response;
+    public ScriptedChatClient(string response, UsageDetails? usage = null)
+    {
+        _response = response;
+        _usage = usage;
+    }
+
+    public int Calls { get; private set; }
 
     public Task<ChatResponse> GetResponseAsync(
         IEnumerable<ChatMessage> messages,
@@ -17,7 +24,11 @@ public sealed class ScriptedChatClient : IChatClient
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(messages);
-        return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, _response)));
+        Calls++;
+        return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, _response))
+        {
+            Usage = _usage
+        });
     }
 
     public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
@@ -62,8 +73,9 @@ public sealed class ChatInvestigator : IInvestigator
                 new ChatMessage(ChatRole.System, _prompt),
                 new ChatMessage(ChatRole.User, EvidencePayload.Build(facts, retrieval, match))
             ],
-            cancellationToken: cancellationToken);
-        return ChatResponseReader.Read(response.Text ?? "", retrieval, match);
+            new ChatOptions { Temperature = 0, MaxOutputTokens = 600 },
+            cancellationToken);
+        return ChatResponseReader.Read(response, facts, retrieval, match);
     }
 }
 
@@ -129,8 +141,15 @@ public static class EvidencePayload
 
 public static class ChatResponseReader
 {
-    public static InvestigatorOutcome Read(string text, RetrievalBundle retrieval, MatchResult match)
+    public static InvestigatorOutcome Read(
+        ChatResponse response,
+        BreakFacts facts,
+        RetrievalBundle retrieval,
+        MatchResult match)
     {
+        var text = response.Text ?? "";
+        var promptTokens = ToCount(response.Usage?.InputTokenCount);
+        var completionTokens = ToCount(response.Usage?.OutputTokenCount);
         NarrativeResult draft;
         try
         {
@@ -184,9 +203,22 @@ public static class ChatResponseReader
         var violations = NarrativeGuard.CountViolations(draft, retrieval);
         return new InvestigatorOutcome
         {
-            Narrative = NarrativeGuard.Apply(draft, match, retrieval),
-            CitationViolationsBeforeGuard = violations
+            Narrative = NarrativeGuard.Apply(draft, match, retrieval, facts),
+            Draft = draft,
+            CitationViolationsBeforeGuard = violations,
+            PromptTokens = promptTokens,
+            CompletionTokens = completionTokens
         };
+    }
+
+    private static int ToCount(long? tokens)
+    {
+        if (tokens is null or < 0)
+        {
+            return 0;
+        }
+
+        return tokens.Value > int.MaxValue ? int.MaxValue : (int)tokens.Value;
     }
 
     private static string Excerpt(string id, RetrievalBundle retrieval)
