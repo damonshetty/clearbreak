@@ -116,6 +116,16 @@ app.MapGet("/api/eval-summary", () =>
     return Results.Content(File.ReadAllText(path), "application/json");
 });
 
+app.MapGet("/api/model-comparison", async (string? mode, CancellationToken ct) =>
+{
+    if (mode is not null && mode is not ("recorded" or "live"))
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]> { ["mode"] = ["Mode must be recorded or live."] });
+    }
+
+    return Results.Ok(await ModelComparison.RunAsync(mode, cancellationToken: ct));
+});
+
 app.MapGet("/api/versions", () => Results.Ok(PromotionHistory.Read()));
 
 app.MapGet("/api/docs/{name}", (string name) =>
