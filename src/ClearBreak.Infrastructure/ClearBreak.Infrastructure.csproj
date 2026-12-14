@@ -11,6 +11,9 @@
     <EmbeddedResource Include="..\..\eval\models\scorer.v1.json">
       <LogicalName>scorer.v1.json</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="..\..\eval\comparison\model-comparison.v1.json">
+      <LogicalName>model-comparison.v1.json</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="..\..\eval\promotions\history.json">
       <LogicalName>promotion-history.json</LogicalName>
     </EmbeddedResource>
